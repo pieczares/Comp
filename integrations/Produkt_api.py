@@ -86,10 +86,12 @@ class ProduktApi:
         except (KeyError, TypeError, ValueError, ArithmeticError) as e:
             raise BladApi(f"Serwer zwrócił nieprawidłowe dane ceny: {e}") from e
 
-    def pobierz_produkty_api(self, kod=None, limit=None, offset=None, sort=None) -> list[Produkt]:
+    def pobierz_produkty_api(self, kod=None, limit=None, offset=None, sort=None, q=None) -> list[Produkt]:
         # sort: kod | nazwa_asc | nazwa_desc | cena_asc | cena_desc (None = domyślnie wg kodu)
+        # q: fraza szukana w nazwie produktu (None = bez filtra)
         dane = self._pobierz_json(
-            "/produkty", {"kod": kod, "limit": limit, "offset": offset, "sort": sort}
+            "/produkty",
+            {"kod": kod, "limit": limit, "offset": offset, "sort": sort, "q": q},
         )
 
         if not isinstance(dane, list):
@@ -105,8 +107,8 @@ class ProduktApi:
 
         return produkty
 
-    def pobierz_produkty_count_api(self) -> int:
-        dane = self._pobierz_json("/produkty/count")
+    def pobierz_produkty_count_api(self, q=None) -> int:
+        dane = self._pobierz_json("/produkty/count", {"q": q})
 
         if not isinstance(dane, dict) or "count" not in dane:
             raise BladApi("Serwer powinien zwrócić pole 'count'.")

@@ -1,6 +1,6 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget, QScrollArea, QGridLayout, QComboBox, \
-    QHBoxLayout
+    QHBoxLayout, QLineEdit
 from loaders.OffersLoader import OffersLoader
 from loaders.ProductsLoader import ProductsLoader
 from models.Ulubione import Ulubione
@@ -14,6 +14,8 @@ class OffersPage(QWidget):
     # Ile placeholderów kart pokazujemy w trakcie ładowania.
     PLACEHOLDER_COUNT = 20
     COLUMNS = 3
+    # Opóźnienie (ms) od ostatniego znaku do wysłania wyszukiwania.
+    SEARCH_DELAY_MS = 400
 
     # (etykieta, wartość parametru `sort` w API)
     SORT_OPTIONS = [
@@ -31,6 +33,7 @@ class OffersPage(QWidget):
         self._quantity = 20
         self._offset = 0
         self._sort = "kod"
+        self._query: str | None = None
         self._request_id = 0
         self._loading = False
         self._loaded = False
@@ -58,6 +61,18 @@ class OffersPage(QWidget):
         header_layout.addStretch(1)
         header_layout.addWidget(QLabel("Sortuj:"))
         header_layout.addWidget(self.sort_combo)
+
+        self.search_edit = QLineEdit()
+        self.search_edit.setPlaceholderText("Szukaj po nazwie…")
+        self.search_edit.setClearButtonEnabled(True)
+        self.search_edit.setMaxLength(100)
+        self.search_edit.textChanged.connect(self.search_text_changed)
+        self.search_edit.returnPressed.connect(self.apply_search)
+
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(self.SEARCH_DELAY_MS)
+        self._search_timer.timeout.connect(self.apply_search)
 
         self.loading_label = QLabel("Ładowanie produktów…")
         self.loading_label.hide()
@@ -122,6 +137,7 @@ class OffersPage(QWidget):
         nav_menu_layout.addWidget(self.quantity_combo)
 
         layout.addLayout(header_layout)
+        layout.addWidget(self.search_edit)
         layout.addWidget(self.loading_label)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.error_label)
@@ -162,6 +178,7 @@ class OffersPage(QWidget):
             offset=self._offset,
             liczba_produktow=self._products_count,
             sort=self._sort,
+            q=self._query,
         )
         loader.done.connect(self.on_products_loaded)
         loader.failed.connect(self.on_products_failed)
@@ -183,6 +200,10 @@ class OffersPage(QWidget):
                 self._offset = 0
                 self.load_products()
             else:
+                if self._query:
+                    self.empty_label.setText(f"Brak produktów pasujących do „{self._query}”.")
+                else:
+                    self.empty_label.setText("Brak produktów do wyświetlenia.")
                 self.empty_label.show()
             return
 
@@ -267,6 +288,20 @@ class OffersPage(QWidget):
         self.next_button.setEnabled(
             not loading and total is not None and self._offset + quantity < total
         )
+
+    def search_text_changed(self, _text):
+        # Debounce: wyszukiwanie rusza po krótkiej przerwie w pisaniu.
+        self._search_timer.start()
+
+    def apply_search(self):
+        self._search_timer.stop()
+        new_query = self.search_edit.text().strip() or None
+        if new_query != self._query:
+            self._query = new_query
+            self._offset = 0
+            # Liczba wyników zależy od frazy – pobieramy ją od nowa.
+            self._products_count = None
+            self.load_products()
 
     def sort_changed(self, index):
         new_sort = self.sort_combo.itemData(index)
