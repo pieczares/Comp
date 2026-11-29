@@ -86,9 +86,10 @@ class ProduktApi:
         except (KeyError, TypeError, ValueError, ArithmeticError) as e:
             raise BladApi(f"Serwer zwrócił nieprawidłowe dane ceny: {e}") from e
 
-    def pobierz_produkty_api(self, kod=None, limit=None, offset=None) -> list[Produkt]:
+    def pobierz_produkty_api(self, kod=None, limit=None, offset=None, sort=None) -> list[Produkt]:
+        # sort: kod | nazwa_asc | nazwa_desc | cena_asc | cena_desc (None = domyślnie wg kodu)
         dane = self._pobierz_json(
-            "/produkty", {"kod": kod, "limit": limit, "offset": offset}
+            "/produkty", {"kod": kod, "limit": limit, "offset": offset, "sort": sort}
         )
 
         if not isinstance(dane, list):

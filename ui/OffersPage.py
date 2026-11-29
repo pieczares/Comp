@@ -15,12 +15,22 @@ class OffersPage(QWidget):
     PLACEHOLDER_COUNT = 20
     COLUMNS = 3
 
+    # (etykieta, wartość parametru `sort` w API)
+    SORT_OPTIONS = [
+        ("Domyślnie", "kod"),
+        ("Nazwa A–Z", "nazwa_asc"),
+        ("Nazwa Z–A", "nazwa_desc"),
+        ("Cena rosnąco", "cena_asc"),
+        ("Cena malejąco", "cena_desc"),
+    ]
+
     def __init__(self, ulubione: Ulubione, go_to):
         super().__init__()
         self.ulubione = ulubione
 
         self._quantity = 20
         self._offset = 0
+        self._sort = "kod"
         self._request_id = 0
         self._loading = False
         self._loaded = False
@@ -36,6 +46,18 @@ class OffersPage(QWidget):
 
         title = QLabel("Przeglądaj ofertę")
         title.setObjectName("PageTitle")
+
+        self.sort_combo = QComboBox()
+        for text, value in self.SORT_OPTIONS:
+            self.sort_combo.addItem(text, value)
+        self.sort_combo.setToolTip("Sortowanie wszystkich produktów (po stronie serwera)")
+        self.sort_combo.currentIndexChanged.connect(self.sort_changed)
+
+        header_layout = QHBoxLayout()
+        header_layout.addWidget(title)
+        header_layout.addStretch(1)
+        header_layout.addWidget(QLabel("Sortuj:"))
+        header_layout.addWidget(self.sort_combo)
 
         self.loading_label = QLabel("Ładowanie produktów…")
         self.loading_label.hide()
@@ -99,7 +121,7 @@ class OffersPage(QWidget):
         nav_menu_layout.addStretch(1)
         nav_menu_layout.addWidget(self.quantity_combo)
 
-        layout.addWidget(title)
+        layout.addLayout(header_layout)
         layout.addWidget(self.loading_label)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.error_label)
@@ -139,6 +161,7 @@ class OffersPage(QWidget):
             limit=self._quantity,
             offset=self._offset,
             liczba_produktow=self._products_count,
+            sort=self._sort,
         )
         loader.done.connect(self.on_products_loaded)
         loader.failed.connect(self.on_products_failed)
@@ -238,11 +261,19 @@ class OffersPage(QWidget):
         loading = self._loading
         self.page_number_label.setText(str(self._offset // quantity + 1))
         self.quantity_combo.setEnabled(not loading)
+        self.sort_combo.setEnabled(not loading)
         self.prev_button.setEnabled(not loading and self._offset > 0)
         total = self._products_count
         self.next_button.setEnabled(
             not loading and total is not None and self._offset + quantity < total
         )
+
+    def sort_changed(self, index):
+        new_sort = self.sort_combo.itemData(index)
+        if new_sort != self._sort:
+            self._sort = new_sort
+            self._offset = 0
+            self.load_products()
 
     def quantity_changed(self, index):
         new_quantity = int(self.quantity_combo.itemText(index))
