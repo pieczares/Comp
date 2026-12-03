@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget, QScroll
 from loaders.OffersLoader import OffersLoader
 from loaders.ProductsLoader import ProductsLoader
 from models.Ulubione import Ulubione
+from ui.PageHeader import PageHeader
 from ui.ProductCard import ProductCard
 from ui.ProductPlaceholder import ProductPlaceholder
 
@@ -44,11 +45,10 @@ class OffersPage(QWidget):
         self._cards: dict[str, list[ProductCard]] = {}
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 40, 40, 40)
-        layout.setSpacing(20)
+        layout.setContentsMargins(32, 28, 32, 24)
+        layout.setSpacing(16)
 
-        title = QLabel("Przeglądaj ofertę")
-        title.setObjectName("PageTitle")
+        header = PageHeader("Przeglądaj ofertę", go_to)
 
         self.sort_combo = QComboBox()
         for text, value in self.SORT_OPTIONS:
@@ -56,16 +56,16 @@ class OffersPage(QWidget):
         self.sort_combo.setToolTip("Sortowanie wszystkich produktów (po stronie serwera)")
         self.sort_combo.currentIndexChanged.connect(self.sort_changed)
 
-        header_layout = QHBoxLayout()
-        header_layout.addWidget(title)
-        header_layout.addStretch(1)
-        header_layout.addWidget(QLabel("Sortuj:"))
-        header_layout.addWidget(self.sort_combo)
+        sort_label = QLabel("Sortuj:")
+        sort_label.setObjectName("MutedLabel")
+        header.add_right(sort_label)
+        header.add_right(self.sort_combo)
 
         self.search_edit = QLineEdit()
         self.search_edit.setPlaceholderText("Szukaj po nazwie…")
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setMaxLength(100)
+        self.search_edit.setObjectName("SearchEdit")
         self.search_edit.textChanged.connect(self.search_text_changed)
         self.search_edit.returnPressed.connect(self.apply_search)
 
@@ -75,9 +75,12 @@ class OffersPage(QWidget):
         self._search_timer.timeout.connect(self.apply_search)
 
         self.loading_label = QLabel("Ładowanie produktów…")
+        self.loading_label.setObjectName("StatusLabel")
         self.loading_label.hide()
 
         self.empty_label = QLabel("Brak produktów do wyświetlenia.")
+        self.empty_label.setObjectName("EmptyLabel")
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_label.hide()
 
         self.error_label = QLabel()
@@ -87,12 +90,10 @@ class OffersPage(QWidget):
         self.error_label.hide()
 
         self.retry_button = QPushButton("Spróbuj ponownie")
+        self.retry_button.setObjectName("PrimaryButton")
+        self.retry_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.retry_button.clicked.connect(self.load_products)
         self.retry_button.hide()
-
-        back_button = QPushButton("Wróć")
-        back_button.clicked.connect(lambda: go_to("home"))
-        back_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         self.quantity_combo = QComboBox()
         self.quantity_combo.addItems(["20", "50", "100"])
@@ -102,24 +103,27 @@ class OffersPage(QWidget):
 
         cards_container = QWidget()
         self.cards_layout = QGridLayout(cards_container)
-        self.cards_layout.setSpacing(14)
+        self.cards_layout.setContentsMargins(0, 0, 8, 0)
+        self.cards_layout.setSpacing(16)
         for column in range(self.COLUMNS):
             self.cards_layout.setColumnStretch(column, 1)
 
         scroll = QScrollArea()
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         scroll.setSizeAdjustPolicy(QScrollArea.SizeAdjustPolicy.AdjustToContents)
         scroll.setWidgetResizable(True)
         scroll.setWidget(cards_container)
 
         self.prev_button = QPushButton("<")
+        self.prev_button.setObjectName("PagerButton")
         self.prev_button.setToolTip("Poprzednia strona")
         self.prev_button.clicked.connect(self.previous)
         self.prev_button.setEnabled(False)
         self.prev_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         self.next_button = QPushButton(">")
+        self.next_button.setObjectName("PagerButton")
         self.next_button.setToolTip("Następna strona")
         self.next_button.clicked.connect(self.next)
         self.next_button.setEnabled(False)
@@ -136,7 +140,7 @@ class OffersPage(QWidget):
         nav_menu_layout.addStretch(1)
         nav_menu_layout.addWidget(self.quantity_combo)
 
-        layout.addLayout(header_layout)
+        layout.addWidget(header)
         layout.addWidget(self.search_edit)
         layout.addWidget(self.loading_label)
         layout.addWidget(self.empty_label)
@@ -144,7 +148,6 @@ class OffersPage(QWidget):
         layout.addWidget(self.retry_button)
         layout.addWidget(scroll)
         layout.addLayout(nav_menu_layout)
-        layout.addWidget(back_button, alignment=Qt.AlignmentFlag.AlignLeft)
 
     def showEvent(self, event):
         super().showEvent(event)

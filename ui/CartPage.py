@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 
 from integrations.GeneratorPdf import GeneratorPdf
 from models.Koszyk import Koszyk
+from ui.PageHeader import PageHeader
 from ui.CartTable import CartTable
 
 
@@ -14,11 +15,10 @@ class CartPage(QWidget):
         self.koszyk = koszyk
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 40, 40, 40)
-        layout.setSpacing(20)
+        layout.setContentsMargins(32, 28, 32, 24)
+        layout.setSpacing(16)
 
-        title = QLabel("Koszyk")
-        title.setObjectName("PageTitle")
+        header = PageHeader("Koszyk", go_to)
 
         self.error_label = QLabel()
         self.error_label.setObjectName("ErrorLabel")
@@ -27,23 +27,22 @@ class CartPage(QWidget):
         self.error_label.hide()
 
         self.empty_label = QLabel("Koszyk jest pusty.")
+        self.empty_label.setObjectName("EmptyLabel")
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.generate_button = QPushButton("Generuj listę pdf")
+        self.generate_button.setObjectName("PrimaryButton")
+        self.generate_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.generate_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.generate_button.clicked.connect(self.generate_list)
 
-        back_button = QPushButton("Wróć")
-        back_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        back_button.clicked.connect(lambda: go_to("home"))
-
         self.tabela = CartTable(koszyk=self.koszyk, on_change=self._toggle_empty)
 
-        layout.addWidget(title)
+        layout.addWidget(header)
         layout.addWidget(self.error_label)
         layout.addWidget(self.tabela)
         layout.addWidget(self.empty_label)
-        layout.addWidget(self.generate_button)
-        layout.addWidget(back_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.generate_button, alignment=Qt.AlignmentFlag.AlignRight)
 
     def showEvent(self, event):
         super().showEvent(event)

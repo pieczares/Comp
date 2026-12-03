@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, QTimer
+﻿from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView, QHeaderView, QTableWidgetItem, QTableWidget, QWidget,
 )
@@ -10,12 +10,13 @@ from ui.QuantityChanger import QuantityChanger
 
 class OffersTable(QTableWidget):
     COL_QTY = 4
-    QTY_MIN_WIDTH = 170
+    QTY_MIN_WIDTH = 190
     ROW_PADDING = 8
 
-    def __init__(self, koszyk: Koszyk):
+    def __init__(self, koszyk: Koszyk, fit_height: bool = False):
         super().__init__()
         self.koszyk = koszyk
+        self._fit_height = fit_height
 
         self.setColumnCount(5)
         self.setHorizontalHeaderLabels([
@@ -33,6 +34,9 @@ class OffersTable(QTableWidget):
 
         self.setAlternatingRowColors(True)
         self.verticalHeader().setVisible(False)
+        if self._fit_height:
+            self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         header = self.horizontalHeader()
 
@@ -62,6 +66,20 @@ class OffersTable(QTableWidget):
             if widget is not None:
                 needed = max(needed, widget.minimumHeight() + self.ROW_PADDING)
             self.setRowHeight(row, needed)
+
+        if self._fit_height:
+            header = self.horizontalHeader()
+            header.ensurePolished()
+            height = header.sizeHint().height() + 2 * self.frameWidth()
+            height += sum(self.rowHeight(row) for row in range(self.rowCount()))
+            if self.minimumHeight() != height or self.maximumHeight() != height:
+                self.setFixedHeight(height)
+
+    def wheelEvent(self, event):
+        if self._fit_height:
+            event.ignore()
+            return
+        super().wheelEvent(event)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

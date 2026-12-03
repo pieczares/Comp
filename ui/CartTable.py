@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, QTimer
+﻿from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView, QHeaderView, QPushButton, QTableWidget, QTableWidgetItem,
     QWidget,
@@ -56,8 +56,8 @@ class CartTable(QTableWidget):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(self.COL_QTY, QHeaderView.ResizeMode.Fixed)
         header.setSectionResizeMode(self.COL_REMOVE, QHeaderView.ResizeMode.Fixed)
-        self.setColumnWidth(self.COL_QTY, 170)
-        self.setColumnWidth(self.COL_REMOVE, 90)
+        self.setColumnWidth(self.COL_QTY, 190)
+        self.setColumnWidth(self.COL_REMOVE, 110)
         header.sectionResized.connect(self._schedule_fit_rows)
 
     def _schedule_fit_rows(self, *args):
@@ -140,8 +140,8 @@ class CartTable(QTableWidget):
         self.clearContents()
         self.setRowCount(len(oferty))
 
-        qty_width = 170
-        remove_width = 90
+        qty_width = 190
+        remove_width = 110
 
         for row, oferta in enumerate(oferty):
             self.setItem(row, 0, QTableWidgetItem(oferta.hurtownia))
@@ -157,7 +157,8 @@ class CartTable(QTableWidget):
             self.setCellWidget(row, self.COL_QTY, changer)
 
             remove_button = QPushButton("Usuń")
-            remove_button.setObjectName("QuantityButton")
+            remove_button.setObjectName("DangerButton")
+            remove_button.setCursor(Qt.CursorShape.PointingHandCursor)
             remove_button.clicked.connect(
                 lambda _=False, o=oferta: self.remove_offer(o)
             )

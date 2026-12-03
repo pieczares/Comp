@@ -1,23 +1,23 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QFrame, QHeaderView, QLabel, QPushButton, QScrollArea,
-    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QHBoxLayout,
+    QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget, QHBoxLayout,
 )
 
 from loaders.OffersLoader import OffersLoader
 from models.Alarmy import Alarmy
-from models.Oferta import Oferta
+from models.Koszyk import Koszyk
 from models.Produkt import Produkt
 from models.Ulubione import Ulubione
 from ui.AlarmButton import AlarmButton
+from ui.OffersTable import OffersTable
+from ui.PageHeader import PageHeader
 from ui.FavoriteButton import FavoriteButton
 
 
 class FavoritesPage(QWidget):
-    COLUMNS = ["Hurtownia", "Cena netto", "Cena brutto", "Jednostka"]
-
-    def __init__(self, go_to, ulubione: Ulubione, alarmy: Alarmy):
+    def __init__(self, go_to, koszyk: Koszyk, ulubione: Ulubione, alarmy: Alarmy):
         super().__init__()
+        self.koszyk = koszyk
         self.ulubione = ulubione
         self.alarmy = alarmy
 
@@ -27,13 +27,14 @@ class FavoritesPage(QWidget):
         self._holders: dict[str, list[tuple[QVBoxLayout, Produkt]]] = {}
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 40, 40, 40)
-        layout.setSpacing(20)
+        layout.setContentsMargins(32, 28, 32, 24)
+        layout.setSpacing(16)
 
-        title = QLabel("Ulubione")
-        title.setObjectName("PageTitle")
+        header = PageHeader("Ulubione", go_to)
 
         self.empty_label = QLabel("Nie masz jeszcze ulubionych produktów.")
+        self.empty_label.setObjectName("EmptyLabel")
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         container = QWidget()
         self.items_layout = QVBoxLayout(container)
@@ -44,14 +45,11 @@ class FavoritesPage(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidgetResizable(True)
         self.scroll.setWidget(container)
+        self.items_layout.setContentsMargins(0, 0, 8, 0)
 
-        back_button = QPushButton("Wróć do strony głównej")
-        back_button.clicked.connect(lambda: go_to("home"))
-
-        layout.addWidget(title)
+        layout.addWidget(header)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.scroll)
-        layout.addWidget(back_button)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -98,11 +96,11 @@ class FavoritesPage(QWidget):
 
     def _create_item(self, produkt: Produkt) -> QFrame:
         frame = QFrame()
-        frame.setFrameShape(QFrame.Shape.StyledPanel)
+        frame.setObjectName("Card")
 
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(16, 12, 16, 12)
-        layout.setSpacing(8)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(10)
 
         hlayout = QHBoxLayout()
 
@@ -120,6 +118,7 @@ class FavoritesPage(QWidget):
         hlayout.addWidget(fav_button)
 
         ean_label = QLabel(f"Kod: {produkt.EAN}")
+        ean_label.setObjectName("MutedLabel")
         ean_label.setTextFormat(Qt.TextFormat.PlainText)
 
         layout.addLayout(hlayout)
@@ -145,46 +144,13 @@ class FavoritesPage(QWidget):
 
         if status:
             label = QLabel(status)
+            label.setObjectName("StatusLabel")
             label.setTextFormat(Qt.TextFormat.PlainText)
             label.setWordWrap(True)
             holder.addWidget(label)
         elif produkt.offers:
-            holder.addWidget(self._create_offers_table(produkt.offers))
+            table = OffersTable(self.koszyk, fit_height=True)
+            table.set_offers(produkt.offers, produkt.EAN, produkt.name)
+            holder.addWidget(table)
         else:
             holder.addWidget(QLabel("Brak dostępnych ofert"))
-
-    def _create_offers_table(self, offers: list[Oferta]) -> QTableWidget:
-        sorted_offers = sorted(offers, key=lambda o: o.hurtownia.lower())
-        right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-
-        table = QTableWidget(len(sorted_offers), len(self.COLUMNS))
-        table.setHorizontalHeaderLabels(self.COLUMNS)
-        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        table.setAlternatingRowColors(True)
-        table.verticalHeader().setVisible(False)
-        table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-
-        header = table.horizontalHeader()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for column in range(1, len(self.COLUMNS)):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-
-        for row, oferta in enumerate(sorted_offers):
-            netto = QTableWidgetItem(f"{oferta.cena_netto:.2f} zł")
-            brutto = QTableWidgetItem(f"{oferta.cena_brutto:.2f} zł")
-            netto.setTextAlignment(right)
-            brutto.setTextAlignment(right)
-
-            table.setItem(row, 0, QTableWidgetItem(str(oferta.hurtownia)))
-            table.setItem(row, 1, netto)
-            table.setItem(row, 2, brutto)
-            table.setItem(row, 3, QTableWidgetItem(oferta.jednostka))
-
-        table.resizeRowsToContents()
-        height = header.sizeHint().height() + 2 * table.frameWidth()
-        height += sum(table.rowHeight(row) for row in range(table.rowCount()))
-        table.setFixedHeight(height)
-
-        return table

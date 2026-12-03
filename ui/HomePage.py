@@ -1,10 +1,11 @@
-from PySide6.QtCore import Qt
+﻿from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -16,6 +17,8 @@ class Tile(QFrame):
 
         self.setObjectName("Tile")
         self.setCursor(Qt.PointingHandCursor)
+        self.setMinimumHeight(150)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignCenter)
@@ -24,10 +27,13 @@ class Tile(QFrame):
         title_label = QLabel(title)
         title_label.setObjectName("TileTitle")
         title_label.setAlignment(Qt.AlignCenter)
+        title_label.setWordWrap(True)
 
         subtitle_label = QLabel(subtitle)
         subtitle_label.setObjectName("TileSubtitle")
         subtitle_label.setAlignment(Qt.AlignCenter)
+        subtitle_label.setWordWrap(True)
+        title_label.setWordWrap(True)
 
         layout.addWidget(title_label)
         layout.addWidget(subtitle_label)
@@ -40,15 +46,22 @@ class HomePage(QWidget):
         super().__init__()
 
         root_layout = QVBoxLayout(self)
-        root_layout.setContentsMargins(40, 40, 40, 40)
-        root_layout.setSpacing(30)
+        root_layout.setContentsMargins(48, 32, 48, 48)
+        root_layout.setSpacing(12)
 
         header = QLabel("Witaj w sklepie")
-        header.setObjectName("PageTitle")
+        header.setObjectName("HeroTitle")
         header.setAlignment(Qt.AlignCenter)
 
+        hero_subtitle = QLabel("Porównuj ceny hurtowni, zapisuj ulubione i ustawiaj alarmy cenowe")
+        hero_subtitle.setObjectName("HeroSubtitle")
+        hero_subtitle.setAlignment(Qt.AlignCenter)
+
         tiles_layout = QGridLayout()
-        tiles_layout.setSpacing(25)
+        tiles_layout.setSpacing(20)
+        tiles_layout.setContentsMargins(0, 24, 0, 0)
+        for column in range(4):
+            tiles_layout.setColumnStretch(column, 1)
 
         tiles_layout.addWidget(
             Tile("Przeglądaj ofertę", "Zobacz dostępne produkty", lambda: go_to("offers")),
@@ -64,9 +77,11 @@ class HomePage(QWidget):
         )
         tiles_layout.addWidget(
             Tile("Alarmy cenowe", "Zarządzaj alarmami", lambda: go_to("alarms")),
-            1, 0,
+            0, 3,
         )
 
+        root_layout.addStretch(1)
         root_layout.addWidget(header)
+        root_layout.addWidget(hero_subtitle)
         root_layout.addLayout(tiles_layout)
-        root_layout.addStretch()
+        root_layout.addStretch(2)

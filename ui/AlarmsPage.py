@@ -3,12 +3,13 @@ from decimal import Decimal
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QInputDialog, QLabel, QPushButton, QScrollArea,
-    QVBoxLayout, QWidget,
+    QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from loaders.OffersLoader import OffersLoader
 from models.Alarm import Alarm
 from models.Alarmy import Alarmy
+from ui.PageHeader import PageHeader
 
 
 class AlarmsPage(QWidget):
@@ -19,15 +20,16 @@ class AlarmsPage(QWidget):
         self._loader: OffersLoader | None = None
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 40, 40, 40)
-        layout.setSpacing(20)
+        layout.setContentsMargins(32, 28, 32, 24)
+        layout.setSpacing(16)
 
-        title = QLabel("Alarmy cenowe")
-        title.setObjectName("PageTitle")
+        header = PageHeader("Alarmy cenowe", go_to)
 
         self.empty_label = QLabel(
             "Nie masz alarmów cenowych. Ustaw je na stronie Ulubione."
         )
+        self.empty_label.setObjectName("EmptyLabel")
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         container = QWidget()
         self.items_layout = QVBoxLayout(container)
@@ -38,14 +40,11 @@ class AlarmsPage(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidgetResizable(True)
         self.scroll.setWidget(container)
+        self.items_layout.setContentsMargins(0, 0, 8, 0)
 
-        back_button = QPushButton("Wróć do strony głównej")
-        back_button.clicked.connect(lambda: go_to("home"))
-
-        layout.addWidget(title)
+        layout.addWidget(header)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.scroll)
-        layout.addWidget(back_button)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -96,10 +95,10 @@ class AlarmsPage(QWidget):
     def _create_item(self, alarm: Alarm) -> QFrame:
         produkt = alarm.produkt
         frame = QFrame()
-        frame.setFrameShape(QFrame.Shape.StyledPanel)
+        frame.setObjectName("Card")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(16, 12, 16, 12)
-        layout.setSpacing(8)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(6)
 
         name = QLabel(produkt.name)
         name.setObjectName("ProductName")
@@ -108,6 +107,7 @@ class AlarmsPage(QWidget):
 
         ean = QLabel(f"Kod: {produkt.EAN}")
         ean.setTextFormat(Qt.TextFormat.PlainText)
+        ean.setObjectName("MutedLabel")
 
         target = QLabel(f"Cena docelowa (brutto): {alarm.cena:.2f} zł")
 
@@ -129,11 +129,20 @@ class AlarmsPage(QWidget):
         else:
             status_text = "Alarm aktywny, czekam na spadek ceny"
         status = QLabel(status_text)
+        status.setObjectName("AlarmStatus")
+        if not alarm.aktywny:
+            status.setProperty("state", "off")
+        elif alarm.czy_spelniony():
+            status.setProperty("state", "done")
+        else:
+            status.setProperty("state", "active")
+        status.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
 
         buttons = QHBoxLayout()
         change = QPushButton("Zmień cenę")
         toggle = QPushButton("Wyłącz" if alarm.aktywny else "Włącz")
         remove = QPushButton("Usuń")
+        remove.setObjectName("DangerButton")
         change.clicked.connect(lambda: self._change_price(alarm))
         toggle.clicked.connect(lambda: self._toggle(alarm))
         remove.clicked.connect(lambda: self._remove(alarm))
