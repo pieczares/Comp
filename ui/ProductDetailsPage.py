@@ -6,6 +6,7 @@ from models.Koszyk import Koszyk
 from models.Produkt import Produkt
 from models.Ulubione import Ulubione
 from ui.FavoriteButton import FavoriteButton
+from ui.PageHeader import PageHeader
 from ui.OffersTable import OffersTable
 
 
@@ -21,24 +22,23 @@ class ProductDetailsPage(QWidget):
         self._loader: OffersLoader | None = None
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 40, 40, 40)
-        layout.setSpacing(16)
+        layout.setContentsMargins(32, 28, 32, 24)
+        layout.setSpacing(12)
 
-        self.name_label = QLabel()
-        self.name_label.setObjectName("PageTitle")
-        self.name_label.setWordWrap(True)
+        self.header = PageHeader("", lambda _: None, back_text="←  Wróć do oferty")
+        self.header.back_button.clicked.disconnect()
+        self.header.back_button.clicked.connect(lambda: go_to("offers"))
+        self.name_label = self.header.title
 
         self.favorite_button = FavoriteButton(self.ulubione)
 
-        header_layout = QHBoxLayout()
-        header_layout.addWidget(self.name_label, 1)
-        header_layout.addWidget(
-            self.favorite_button, 0, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight
-        )
+        self.header.add_right(self.favorite_button)
 
         self.ean_label = QLabel()
+        self.ean_label.setObjectName("MutedLabel")
 
         self.status_label = QLabel()
+        self.status_label.setObjectName("StatusLabel")
         self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setWordWrap(True)
         self.status_label.hide()
@@ -48,14 +48,10 @@ class ProductDetailsPage(QWidget):
 
         self.offers_table = OffersTable(self.koszyk)
 
-        back_button = QPushButton("Wróć do oferty")
-        back_button.clicked.connect(lambda : go_to("offers"))
-
-        layout.addLayout(header_layout)
+        layout.addWidget(self.header)
         layout.addWidget(self.ean_label)
         layout.addWidget(self.status_label)
         layout.addWidget(self.offers_table)
-        layout.addWidget(back_button)
 
     def set_product(self, produkt: Produkt):
         self._token += 1

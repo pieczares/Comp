@@ -20,7 +20,8 @@ class MainWindow(QMainWindow):
         self.alarmy = alarmy
 
         self.setWindowTitle("Sklep")
-        self.resize(900, 600)
+        self.resize(1180, 760)
+        self.setMinimumSize(900, 600)
 
         self.stack = QStackedWidget()
         self.setCentralWidget(self.stack)
@@ -28,7 +29,7 @@ class MainWindow(QMainWindow):
         self.home_page = HomePage(self.go_to)
         self.offers_page = OffersPage(self.ulubione, self.go_to)
         self.cart_page = CartPage(self.go_to, self.koszyk)
-        self.favorites_page = FavoritesPage(self.go_to, self.ulubione, self.alarmy)
+        self.favorites_page = FavoritesPage(self.go_to, self.koszyk, self.ulubione, self.alarmy)
         self.alarms_page = AlarmsPage(self.go_to, self.alarmy)
         self.product_details_page = ProductDetailsPage(self.go_to, self.koszyk, self.ulubione)
 

@@ -14,17 +14,24 @@ class QuantityChanger(QWidget):
         self.nazwa = nazwa
         self.on_change = on_change
 
+        self.setObjectName("QuantityChanger")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         cart_layout = QHBoxLayout(self)
+        cart_layout.setContentsMargins(6, 4, 6, 4)
+        cart_layout.setSpacing(8)
 
         minus_button = QPushButton("-")
         minus_button.clicked.connect(lambda: self._set_quantity(self._current_quantity() - 1))
         minus_button.setObjectName("QuantityButton")
+        minus_button.setFixedSize(34, 34)
+        minus_button.setCursor(Qt.CursorShape.PointingHandCursor)
         cart_layout.addWidget(minus_button)
 
         self.quantity_input = QLineEdit()
         self.quantity_input.setValidator(QIntValidator(0, 99999, self))
         self.quantity_input.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.quantity_input.setFixedWidth(60)
+        self.quantity_input.setObjectName("QuantityInput")
+        self.quantity_input.setFixedSize(64, 34)
         self.quantity_input.setText(str(self._current_quantity()))
         self.quantity_input.editingFinished.connect(self._on_edit_finished)
         cart_layout.addWidget(self.quantity_input)
@@ -32,6 +39,8 @@ class QuantityChanger(QWidget):
         plus_button = QPushButton("+")
         plus_button.clicked.connect(lambda: self._set_quantity(self._current_quantity() + 1))
         plus_button.setObjectName("QuantityButton")
+        plus_button.setFixedSize(34, 34)
+        plus_button.setCursor(Qt.CursorShape.PointingHandCursor)
         cart_layout.addWidget(plus_button)
 
     def _current_quantity(self) -> int:

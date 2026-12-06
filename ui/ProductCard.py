@@ -41,7 +41,7 @@ class ProductCard(QFrame):
         self.cena_brutto = QLabel()
 
         self.cena_netto.setObjectName("ProductPrice")
-        self.cena_brutto.setObjectName("ProductPrice")
+        self.cena_brutto.setObjectName("ProductPriceGross")
 
         prices_layout.addWidget(self.cena_netto)
         prices_layout.addWidget(self.cena_brutto)

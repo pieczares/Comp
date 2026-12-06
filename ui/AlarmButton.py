@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QInputDialog, QPushButton
 
 from models.Alarmy import Alarmy
@@ -11,6 +12,8 @@ class AlarmButton(QPushButton):
         super().__init__()
         self.alarmy = alarmy
         self.produkt = produkt
+        self.setObjectName("AccentButton")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.clicked.connect(self._ustaw_alarm)
         self._odswiez()
 

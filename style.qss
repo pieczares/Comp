@@ -1,162 +1,174 @@
-/* ===== Paleta =====
-   tekst:        #1e293b   tekst drugorzędny: #475569
-   tło okna:     #f1f5f9   tło kart/pól:      #ffffff
-   obramowanie:  #94a3b8   akcent:            #1d4ed8
-   błąd:         #b91c1c   ulubione:          #be123c
+/* ===== Paleta (jasny motyw) =====
+   tło okna:      #f6f7fb    powierzchnie (karty): #ffffff
+   tekst:         #1f2937    tekst drugorzędny:    #6b7280
+   obramowanie:   #e5e7eb    obramowanie pól:      #d1d5db
+   akcent:        #4f46e5    akcent hover:         #4338ca   akcent tło: #eef2ff
+   błąd:          #dc2626    ulubione:             #e11d48
 */
 
 QWidget {
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
     font-size: 14px;
-    color: #1e293b;
-    background-color: #f1f5f9;
-    selection-background-color: #1d4ed8;
+    color: #1f2937;
+    background-color: #f6f7fb;
+    selection-background-color: #4f46e5;
     selection-color: #ffffff;
 }
 
 QLabel {
     background-color: transparent;
-    color: #1e293b;
+    color: #1f2937;
 }
 
 QLabel:disabled, QWidget:disabled {
-    color: #64748b;
+    color: #9ca3af;
 }
 
 QToolTip {
-    background-color: #ffffff;
-    color: #1e293b;
-    border: 1px solid #94a3b8;
-    padding: 4px;
+    background-color: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
 }
 
 /* ===== Tytuły ===== */
 #PageTitle {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
-    color: #0f172a;
+    color: #111827;
     background-color: transparent;
 }
 
 #PageNumberLabel {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
-    color: #0f172a;
+    color: #4b5563;
     background-color: transparent;
+    padding: 0 8px;
 }
 
-/* ===== Kafelki ===== */
+/* ===== Kafelki strony głównej ===== */
 #Tile {
     background-color: #ffffff;
-    border: 1px solid #94a3b8;
-    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
 }
 
 #Tile:hover {
-    background-color: #dbeafe;
-    border-color: #1d4ed8;
+    background-color: #eef2ff;
+    border: 1px solid #4f46e5;
 }
 
 #TileTitle {
     font-size: 18px;
     font-weight: 700;
-    color: #0f172a;
+    color: #111827;
     background-color: transparent;
 }
 
 #TileSubtitle {
-    color: #475569;
+    font-size: 13px;
+    color: #6b7280;
     background-color: transparent;
 }
 
 /* ===== Przyciski ===== */
 QPushButton {
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 1px solid #94a3b8;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
     background-color: #ffffff;
-    color: #1e293b;
+    color: #374151;
+    font-weight: 500;
 }
 
 QPushButton:hover {
-    background-color: #dbeafe;
-    border-color: #1d4ed8;
+    background-color: #eef2ff;
+    border-color: #a5b4fc;
+    color: #4338ca;
 }
 
 QPushButton:pressed {
-    background-color: #bfdbfe;
-    color: #0f172a;
+    background-color: #e0e7ff;
+    border-color: #4f46e5;
 }
 
 QPushButton:focus {
-    border: 2px solid #1d4ed8;
+    border: 1px solid #4f46e5;
+    outline: none;
 }
 
 QPushButton:disabled {
-    background-color: #e2e8f0;
-    color: #64748b;
-    border-color: #cbd5e1;
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
 }
 
 #QuantityButton {
-    min-width: 28px;
-    min-height: 28px;
-    padding: 0px 8px;
-    font-size: 14px;
-    background-color: #ffffff;
-    color: #1e293b;
+    min-width: 0px;
+    min-height: 0px;
+    padding: 0px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
 }
 
 #FavoriteButton {
     border: none;
     background-color: transparent;
     padding: 0;
-    font-size: 30px;
-    color: #be123c;
-    min-width: 40px;
-    max-width: 40px;
-    min-height: 40px;
-    max-height: 40px;
+    font-size: 28px;
+    color: #e11d48;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    border-radius: 22px;
 }
 
 #FavoriteButton:hover {
     background-color: #ffe4e6;
-    border-radius: 20px;
+    border: none;
+}
+
+#FavoriteButton:pressed {
+    background-color: #fecdd3;
 }
 
 /* ===== Karty produktów ===== */
 #ProductCard {
     background-color: #ffffff;
-    border: 1px solid #94a3b8;
-    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
 }
 
 #ProductCard:hover {
-    border-color: #1d4ed8;
-    background-color: #eff6ff;
+    border: 1px solid #818cf8;
+    background-color: #fafaff;
 }
 
 #ProductName {
     font-size: 16px;
     font-weight: 600;
-    color: #0f172a;
+    color: #111827;
     background-color: transparent;
 }
 
 #ProductPrice {
-    font-size: 14px;
-    color: #334155;
+    font-size: 13px;
+    color: #6b7280;
     background-color: transparent;
 }
 
 #ProductPlaceholder {
     background-color: #ffffff;
-    border: 1px solid #94a3b8;
-    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
 }
 
 #PlaceholderBar {
-    background-color: #cbd5e1;
+    background-color: #e5e7eb;
     border: none;
     border-radius: 6px;
 }
@@ -164,63 +176,104 @@ QPushButton:disabled {
 /* ===== Błędy ===== */
 #ErrorLabel {
     color: #b91c1c;
-    font-weight: bold;
-    background-color: transparent;
+    font-weight: 600;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 8px 12px;
 }
 
-/* ===== Tabele (koszyk, oferta) ===== */
+/* ===== Tabele (koszyk, oferta, ulubione) ===== */
 QTableWidget, QTableView {
     background-color: #ffffff;
-    alternate-background-color: #f8fafc;
-    color: #1e293b;
-    gridline-color: #cbd5e1;
-    border: 1px solid #94a3b8;
+    alternate-background-color: #f9fafb;
+    color: #1f2937;
+    gridline-color: transparent;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    outline: none;
 }
 
 QTableWidget::item, QTableView::item {
-    color: #1e293b;
+    color: #1f2937;
     background-color: transparent;
-    padding: 4px;
+    padding: 6px 8px;
+    border: none;
+    border-bottom: 1px solid #f1f2f6;
+}
+
+QTableWidget::item:hover, QTableView::item:hover {
+    background-color: #f5f3ff;
 }
 
 QTableWidget::item:selected, QTableView::item:selected {
-    background-color: #1d4ed8;
-    color: #ffffff;
+    background-color: #e0e7ff;
+    color: #312e81;
+}
+
+QHeaderView {
+    background-color: transparent;
 }
 
 QHeaderView::section {
-    background-color: #e2e8f0;
-    color: #0f172a;
+    background-color: #f9fafb;
+    color: #6b7280;
+    font-size: 12px;
     font-weight: 600;
-    padding: 6px;
+    padding: 10px 8px;
     border: none;
-    border-right: 1px solid #94a3b8;
-    border-bottom: 1px solid #94a3b8;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+QHeaderView::section:vertical {
+    border-bottom: 1px solid #f1f2f6;
+    border-right: 1px solid #e5e7eb;
 }
 
 QTableCornerButton::section {
-    background-color: #e2e8f0;
-    border: 1px solid #94a3b8;
+    background-color: #f9fafb;
+    border: none;
 }
 
 /* ===== Pola formularzy ===== */
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit {
     background-color: #ffffff;
-    color: #1e293b;
-    border: 1px solid #94a3b8;
-    border-radius: 6px;
-    padding: 4px 8px;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 6px 10px;
 }
 
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border: 2px solid #1d4ed8;
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover {
+    border-color: #a5b4fc;
+}
+
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
+QTextEdit:focus, QPlainTextEdit:focus {
+    border: 1px solid #4f46e5;
+    background-color: #ffffff;
+}
+
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    width: 0px;
+    border: none;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
 }
 
 QComboBox QAbstractItemView {
     background-color: #ffffff;
-    color: #1e293b;
-    selection-background-color: #1d4ed8;
-    selection-color: #ffffff;
+    color: #1f2937;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 4px;
+    selection-background-color: #e0e7ff;
+    selection-color: #312e81;
+    outline: none;
 }
 
 /* ===== Przewijanie ===== */
@@ -230,24 +283,26 @@ QScrollArea {
 }
 
 QScrollBar:vertical {
-    background-color: #e2e8f0;
-    width: 12px;
+    background-color: transparent;
+    width: 10px;
+    margin: 2px;
 }
 
 QScrollBar:horizontal {
-    background-color: #e2e8f0;
-    height: 12px;
+    background-color: transparent;
+    height: 10px;
+    margin: 2px;
 }
 
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
-    background-color: #94a3b8;
-    border-radius: 5px;
-    min-height: 24px;
-    min-width: 24px;
+    background-color: #d1d5db;
+    border-radius: 3px;
+    min-height: 28px;
+    min-width: 28px;
 }
 
 QScrollBar::handle:hover {
-    background-color: #64748b;
+    background-color: #9ca3af;
 }
 
 QScrollBar::add-line, QScrollBar::sub-line {
@@ -255,7 +310,188 @@ QScrollBar::add-line, QScrollBar::sub-line {
     height: 0px;
 }
 
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: transparent;
+}
+
 /* ===== Okna dialogowe ===== */
 QMessageBox, QDialog {
-    background-color: #f1f5f9;
+    background-color: #ffffff;
+}
+
+QMessageBox QLabel {
+    color: #1f2937;
+}
+
+QMessageBox QPushButton {
+    min-width: 80px;
+}
+
+/* ===== Nagłówek strony i nawigacja ===== */
+#PageHeader {
+    background-color: transparent;
+}
+
+#BackButton {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    padding: 8px 14px;
+    border-radius: 10px;
+}
+
+#BackButton:hover {
+    background-color: #eef2ff;
+    border-color: #a5b4fc;
+    color: #4338ca;
+}
+
+#HeroTitle {
+    font-size: 36px;
+    font-weight: 800;
+    color: #111827;
+    background-color: transparent;
+}
+
+#HeroSubtitle {
+    font-size: 15px;
+    color: #6b7280;
+    background-color: transparent;
+    padding-bottom: 8px;
+}
+
+/* ===== Przyciski wariantowe ===== */
+#PrimaryButton {
+    background-color: #4f46e5;
+    border: 1px solid #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 10px 22px;
+}
+
+#PrimaryButton:hover {
+    background-color: #4338ca;
+    border-color: #4338ca;
+    color: #ffffff;
+}
+
+#PrimaryButton:pressed {
+    background-color: #3730a3;
+    border-color: #3730a3;
+}
+
+#PrimaryButton:disabled {
+    background-color: #c7d2fe;
+    border-color: #c7d2fe;
+    color: #ffffff;
+}
+
+#AccentButton {
+    background-color: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+    font-weight: 600;
+}
+
+#AccentButton:hover {
+    background-color: #e0e7ff;
+    border-color: #818cf8;
+}
+
+#DangerButton {
+    background-color: #ffffff;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    padding: 6px 14px;
+}
+
+#DangerButton:hover {
+    background-color: #fef2f2;
+    border-color: #f87171;
+    color: #b91c1c;
+}
+
+#DangerButton:pressed {
+    background-color: #fee2e2;
+}
+
+#PagerButton {
+    min-width: 20px;
+    padding: 7px 14px;
+    font-weight: 700;
+}
+
+/* ===== Etykiety pomocnicze ===== */
+#MutedLabel {
+    color: #6b7280;
+    font-size: 13px;
+    background-color: transparent;
+}
+
+#StatusLabel {
+    color: #4f46e5;
+    font-weight: 500;
+    background-color: transparent;
+}
+
+#EmptyLabel {
+    color: #9ca3af;
+    font-size: 16px;
+    padding: 48px;
+    background-color: transparent;
+}
+
+#ProductPriceGross {
+    font-size: 15px;
+    font-weight: 700;
+    color: #4338ca;
+    background-color: transparent;
+}
+
+/* ===== Karty list (ulubione, alarmy) ===== */
+#Card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+#AlarmStatus {
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 3px 10px;
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+#AlarmStatus[state="active"] {
+    background-color: #eef2ff;
+    color: #4338ca;
+}
+
+#AlarmStatus[state="done"] {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+#AlarmStatus[state="off"] {
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+/* ===== Zmiana ilości w tabelach ===== */
+#QuantityChanger {
+    background-color: transparent;
+}
+
+#QuantityInput {
+    padding: 0px 4px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+#SearchEdit {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 15px;
 }
