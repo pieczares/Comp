@@ -495,3 +495,52 @@ QMessageBox QPushButton {
     border-radius: 12px;
     font-size: 15px;
 }
+
+QFrame#ToastNotification {
+    background-color: #ffffff;
+    border: 2px solid #4f46e5;
+    border-radius: 12px;
+}
+QLabel#ToastLogo {
+    background-color: transparent;
+}
+QLabel#ToastTitle {
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+    background-color: transparent;
+}
+QLabel#ToastProduct {
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+    background-color: transparent;
+}
+QLabel#ToastPrice {
+    color: #4338ca;
+    font-size: 13px;
+    font-weight: 700;
+    background-color: transparent;
+}
+QLabel#ToastHint {
+    color: #6b7280;
+    font-size: 11px;
+    background-color: transparent;
+}
+QPushButton#ToastCloseButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0px;
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
+}
+QPushButton#ToastCloseButton:hover {
+    background-color: #eef2ff;
+    color: #4338ca;
+}

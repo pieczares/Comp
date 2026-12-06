@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 from models.Alarmy import Alarmy
 from models.Koszyk import Koszyk
 from models.Ulubione import Ulubione
+from ui.AppLogo import create_app_icon
 from ui.MainWindow import MainWindow
 
 STYLE_FILE = "style.qss"
@@ -26,7 +27,8 @@ def zapisz(plik:Path ,obj):
 
 def main():
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
+    app.setApplicationName("CompFood")
+    app.setWindowIcon(create_app_icon())
 
     base_dir = Path(__file__).resolve().parent
     app.setStyleSheet((base_dir / STYLE_FILE).read_text(encoding="utf-8"))

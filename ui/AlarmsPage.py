@@ -9,13 +9,15 @@ from PySide6.QtWidgets import (
 from loaders.OffersLoader import OffersLoader
 from models.Alarm import Alarm
 from models.Alarmy import Alarmy
+from ui.AlarmMonitor import AlarmMonitor
 from ui.PageHeader import PageHeader
 
 
 class AlarmsPage(QWidget):
-    def __init__(self, go_to, alarmy: Alarmy):
+    def __init__(self, go_to, alarmy: Alarmy, monitor: AlarmMonitor | None = None):
         super().__init__()
         self.alarmy = alarmy
+        self.monitor = monitor
         self._token = 0
         self._loader: OffersLoader | None = None
 
@@ -24,6 +26,9 @@ class AlarmsPage(QWidget):
         layout.setSpacing(16)
 
         header = PageHeader("Alarmy cenowe", go_to)
+        self.refresh_info = QLabel("Odświeżanie co 15 min")
+        self.refresh_info.setObjectName("MutedLabel")
+        header.add_right(self.refresh_info)
 
         self.empty_label = QLabel(
             "Nie masz alarmów cenowych. Ustaw je na stronie Ulubione."
@@ -46,10 +51,29 @@ class AlarmsPage(QWidget):
         layout.addWidget(self.empty_label)
         layout.addWidget(self.scroll)
 
+        if self.monitor is not None:
+            self.monitor.updated.connect(self._on_monitor_updated)
+
     def showEvent(self, event):
         super().showEvent(event)
         self._render()
-        self._load_offers()
+        if self.monitor is not None:
+            if not self.monitor.loading:
+                self.monitor.odswiez_ceny()
+        else:
+            self._load_offers()
+
+    def _on_monitor_updated(self):
+        if self.monitor is not None:
+            if self.monitor.loading:
+                self.refresh_info.setText("Sprawdzanie cen…")
+            elif self.monitor.last_refresh is not None:
+                czas = self.monitor.last_refresh.strftime("%H:%M")
+                self.refresh_info.setText(f"Odświeżanie co 15 min • ostatnio: {czas}")
+            else:
+                self.refresh_info.setText("Odświeżanie co 15 min")
+        if self.isVisible():
+            self._render()
 
     def _load_offers(self):
         self._token += 1
@@ -162,11 +186,15 @@ class AlarmsPage(QWidget):
             float(alarm.cena), 0.01, 1_000_000.0, 2,
         )
         if ok:
-            alarm.zmien_cene(Decimal(cena))
+            alarm.zmien_cene(Decimal(str(cena)))
+            if self.monitor is not None:
+                self.monitor.po_zmianie_alarmu(alarm)
             self._render()
 
     def _toggle(self, alarm: Alarm):
         alarm.zmien_aktywnosc()
+        if self.monitor is not None and alarm.aktywny:
+            self.monitor.po_zmianie_alarmu(alarm)
         self._render()
 
     def _remove(self, alarm: Alarm):

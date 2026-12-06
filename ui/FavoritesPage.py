@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget, QHBoxLayout,
 )
@@ -15,6 +15,8 @@ from ui.FavoriteButton import FavoriteButton
 
 
 class FavoritesPage(QWidget):
+    alarm_changed = Signal(object)
+
     def __init__(self, go_to, koszyk: Koszyk, ulubione: Ulubione, alarmy: Alarmy):
         super().__init__()
         self.koszyk = koszyk
@@ -93,6 +95,11 @@ class FavoritesPage(QWidget):
             else:
                 produkt.set_offers(oferty)
                 self._render_offers(holder, produkt)
+        if oferty is not None:
+            alarm = self.alarmy.znajdz(ean)
+            if alarm is not None:
+                alarm.produkt.set_offers(oferty)
+                self.alarm_changed.emit(alarm)
 
     def _create_item(self, produkt: Produkt) -> QFrame:
         frame = QFrame()
@@ -110,6 +117,7 @@ class FavoritesPage(QWidget):
         name_label.setTextFormat(Qt.TextFormat.PlainText)
 
         alarm_button = AlarmButton(self.alarmy, produkt)
+        alarm_button.alarm_changed.connect(self.alarm_changed.emit)
         fav_button = FavoriteButton(self.ulubione, produkt)
 
         hlayout.addWidget(name_label)

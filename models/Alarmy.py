@@ -22,6 +22,8 @@ class Alarmy:
             alarm = Alarm(produkt, cena)
             self.alarmy.append(alarm)
         else:
+            if produkt.offers:
+                alarm.produkt.set_offers(produkt.offers)
             alarm.zmien_cene(cena)
         return alarm
 

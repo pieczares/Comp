@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QInputDialog, QPushButton
 
 from models.Alarmy import Alarmy
@@ -8,6 +8,8 @@ from models.Produkt import Produkt
 
 
 class AlarmButton(QPushButton):
+    alarm_changed = Signal(object)
+
     def __init__(self, alarmy: Alarmy, produkt: Produkt):
         super().__init__()
         self.alarmy = alarmy
@@ -38,5 +40,6 @@ class AlarmButton(QPushButton):
             start, 0.01, 1_000_000.0, 2,
         )
         if ok:
-            self.alarmy.ustaw(self.produkt, Decimal(str(cena)))
+            ustawiony = self.alarmy.ustaw(self.produkt, Decimal(str(cena)))
             self._odswiez()
+            self.alarm_changed.emit(ustawiony)

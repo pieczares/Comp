@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.AppLogo import create_full_logo_pixmap
+
 
 class Tile(QFrame):
     def __init__(self, title: str, subtitle: str, on_click):
@@ -49,6 +51,10 @@ class HomePage(QWidget):
         root_layout.setContentsMargins(48, 32, 48, 48)
         root_layout.setSpacing(12)
 
+        logo_label = QLabel()
+        logo_label.setAlignment(Qt.AlignCenter)
+        logo_label.setPixmap(create_full_logo_pixmap(400, 120))
+
         header = QLabel("Witaj w sklepie")
         header.setObjectName("HeroTitle")
         header.setAlignment(Qt.AlignCenter)
@@ -81,6 +87,7 @@ class HomePage(QWidget):
         )
 
         root_layout.addStretch(1)
+        root_layout.addWidget(logo_label)
         root_layout.addWidget(header)
         root_layout.addWidget(hero_subtitle)
         root_layout.addLayout(tiles_layout)
